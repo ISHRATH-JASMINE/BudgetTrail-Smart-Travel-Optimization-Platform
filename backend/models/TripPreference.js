@@ -56,6 +56,11 @@ const tripPreferenceSchema = new mongoose.Schema(
         message: '{VALUE} is not a valid hotel type. Select from Dharamshala/Hostel, Budget Guest House, 3-Star Hotel, or Luxury Resort.',
       },
     },
+    is_demo: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
   },
   {
     timestamps: true,

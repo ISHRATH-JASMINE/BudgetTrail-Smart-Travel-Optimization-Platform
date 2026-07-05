@@ -32,9 +32,9 @@ axiosInstance.interceptors.response.use(
       error.response?.data?.message ||
       error.message ||
       'Something went wrong with the API connection';
-    
+
     console.error(`💥 API Client Error: ${message}`);
-    
+
     // Reject with a clean custom error structure
     return Promise.reject({
       status: error.response?.status,

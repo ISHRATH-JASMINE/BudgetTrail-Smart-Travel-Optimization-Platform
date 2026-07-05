@@ -8,6 +8,7 @@ import mongoose from 'mongoose';
 import connectDB from './config/db.js';
 import authRoutes from './routes/authRoutes.js';
 import tripRoutes from './routes/tripRoutes.js';
+import adminRoutes from './routes/adminRoutes.js';
 
 // Load backend environment configurations
 dotenv.config();
@@ -49,6 +50,9 @@ app.use('/api/auth', authRoutes);
 
 // Trip & Optimization Routes
 app.use('/api/trips', tripRoutes);
+
+// Admin Control Console Routes
+app.use('/api/admin', adminRoutes);
 
 // Helper function to map mongoose readyState connection status numbers to strings
 const getDBStatus = (stateNum) => {

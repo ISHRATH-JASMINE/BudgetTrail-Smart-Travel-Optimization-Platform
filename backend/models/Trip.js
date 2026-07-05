@@ -105,6 +105,11 @@ const tripSchema = new mongoose.Schema(
       enum: ['Draft', 'Saved'],
       default: 'Draft',
     },
+    is_demo: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
   },
   {
     timestamps: true,

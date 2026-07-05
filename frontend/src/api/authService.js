@@ -10,7 +10,7 @@ import axiosInstance from './axiosInstance';
 export const registerUser = async (userData) => {
   try {
     const response = await axiosInstance.post('/auth/signup', userData);
-    
+
     // Save token and role to local storage upon successful signup
     if (response.data?.token) {
       localStorage.setItem('authToken', response.data.token);
@@ -20,8 +20,11 @@ export const registerUser = async (userData) => {
       if (response.data.user?.name) {
         localStorage.setItem('userName', response.data.user.name);
       }
+      if (response.data.user?.email) {
+        localStorage.setItem('userEmail', response.data.user.email);
+      }
     }
-    
+
     return response.data;
   } catch (error) {
     throw error;
@@ -38,7 +41,7 @@ export const registerUser = async (userData) => {
 export const loginUser = async (credentials) => {
   try {
     const response = await axiosInstance.post('/auth/login', credentials);
-    
+
     // Save token and role to local storage upon successful login
     if (response.data?.token) {
       localStorage.setItem('authToken', response.data.token);
@@ -48,8 +51,11 @@ export const loginUser = async (credentials) => {
       if (response.data.user?.name) {
         localStorage.setItem('userName', response.data.user.name);
       }
+      if (response.data.user?.email) {
+        localStorage.setItem('userEmail', response.data.user.email);
+      }
     }
-    
+
     return response.data;
   } catch (error) {
     throw error;
@@ -63,6 +69,7 @@ export const logoutUser = () => {
   localStorage.removeItem('authToken');
   localStorage.removeItem('userRole');
   localStorage.removeItem('userName');
+  localStorage.removeItem('userEmail');
 };
 
 /**

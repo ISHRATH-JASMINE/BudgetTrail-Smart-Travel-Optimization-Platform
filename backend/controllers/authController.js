@@ -92,6 +92,12 @@ export const loginUser = async (req, res, next) => {
     
     // 3. Verify user exists and check password match using Schema method matchPassword
     if (user && (await user.matchPassword(password))) {
+      // Check if user is suspended
+      if (user.status === 'Suspended') {
+        res.status(403);
+        throw new Error('Access denied. This account has been suspended.');
+      }
+
       res.status(200).json({
         success: true,
         message: 'Login successful',
