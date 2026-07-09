@@ -2,7 +2,7 @@ import axios from 'axios';
 
 // Create a centralized Axios client targeting our backend Express server API
 const axiosInstance = axios.create({
-  baseURL: 'http://localhost:5000/api',
+  baseURL: `${import.meta.env.VITE_API_BASE_URL}/api`,
   withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
@@ -27,7 +27,6 @@ axiosInstance.interceptors.request.use(
 axiosInstance.interceptors.response.use(
   (response) => response,
   (error) => {
-    // Return formatted error messages rather than raw axios exceptions
     const message =
       error.response?.data?.message ||
       error.message ||
@@ -35,7 +34,6 @@ axiosInstance.interceptors.response.use(
 
     console.error(`💥 API Client Error: ${message}`);
 
-    // Reject with a clean custom error structure
     return Promise.reject({
       status: error.response?.status,
       message,

@@ -98,7 +98,9 @@ const AdminDashboard = () => {
   // Fetch Server Health details from /api/health
   const fetchServerHealth = async () => {
     try {
-      const response = await fetch('http://localhost:5000/api/health');
+      const response = await fetch(
+  `${import.meta.env.VITE_API_BASE_URL}/api/health`
+    );
       const data = await response.json();
       if (data.status === 'UP') {
         setHealthData((prev) => ({
