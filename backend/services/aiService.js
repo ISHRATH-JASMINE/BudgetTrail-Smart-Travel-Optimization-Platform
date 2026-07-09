@@ -97,6 +97,8 @@ const fallbackAiInsights = {
  * @param {object} weatherData - Current weather conditions and recommendations
  * @returns {Promise<string>} Markdown formatted insights and tips
  */
+
+
 export const generateTravelInsights = async (tripData, budgetAllocations, weatherData) => {
   const apiKey = process.env.GEMINI_API_KEY;
   const destination = tripData.destination.trim().toLowerCase();
@@ -104,7 +106,7 @@ export const generateTravelInsights = async (tripData, budgetAllocations, weathe
   // If no API key is set, immediately load fallback mock suggestions
   if (!apiKey || apiKey === 'your_gemini_api_key') {
     console.warn('⚠️ GEMINI_API_KEY is not defined in backend .env. Loading fallback mock AI suggestions.');
-    return getFallbackAiInsights(destination, tripData.destination);
+    return getFallbackAiInsights(destination, tripData.destination, tripData.visitingPlace);
   }
 
   try {
@@ -113,13 +115,15 @@ export const generateTravelInsights = async (tripData, budgetAllocations, weathe
 
     // 2. Formulate the prompt passing all structured parameters
     const prompt = `
-      You are a local Indian travel expert. Do NOT recalculate or modify the numbers provided below. Instead, analyze the budget splits and destination data to provide:
+      You are a local Indian travel expert. Do NOT recalculate or modify the numbers provided below. Instead, analyze the budget splits, destination, and specific visiting place/town (if provided) to provide:
       1) A 2-sentence explanation of why this budget works for this tier.
       2) Three highly specific local budget-saving tips (e.g., using local auto-rickshaws, state transport buses, composite ticket options, or specific street food zones).
       3) A concise seasonal packing list tailored to the current regional weather forecast.
+      ${tripData.visitingPlace ? `4) A dedicated section with very clear recommendations for sightseeing spots, activities, and dining options (local restaurants/food joints) specifically in and around ${tripData.visitingPlace}.` : ''}
 
       --- TRIP PARAMETERS ---
-      Destination City: ${tripData.destination}
+      Destination City/State: ${tripData.destination}
+      ${tripData.visitingPlace ? `Specific Visiting Place/Town: ${tripData.visitingPlace}` : ''}
       Travelers: ${tripData.travelersCount}
       Duration: ${getDurationInDays(tripData.startDate, tripData.endDate)} Days
       Preferred Transport: ${tripData.preferredTransport}
@@ -156,28 +160,33 @@ export const generateTravelInsights = async (tripData, budgetAllocations, weathe
     return response.text;
   } catch (error) {
     console.error(`❌ Gemini AI API error: ${error.message}. Returning fallback guides.`);
-    return getFallbackAiInsights(destination, tripData.destination);
+    return getFallbackAiInsights(destination, tripData.destination, tripData.visitingPlace);
   }
 };
 
 /**
  * Returns mock AI insights for primary Indian cities or a standard default.
  */
-const getFallbackAiInsights = (cityKey, originalCityName) => {
+const getFallbackAiInsights = (cityKey, originalCityName, visitingPlace) => {
   const guide = fallbackAiInsights[cityKey];
   if (guide) {
     return guide;
   }
 
+  const placeText = visitingPlace ? ` and specifically in/around **${visitingPlace}**` : '';
+  const placeTip = visitingPlace 
+    ? `\n4. **Explore ${visitingPlace} locally:** Walk around scenic viewpoints or hire a local guide/cab to take you through the tea gardens, valleys, and local eateries nearby.` 
+    : '';
+
   // General default fallback guide for other Indian cities
   return `### 💡 BudgetTrail AI Local Travel Insights - ${originalCityName}
 
-**Budget Feasibility:** The budget splits allocate resources effectively across intercity transit and lodging segments. It provides a balanced category structure that allows a comfortable trip.
+**Budget Feasibility:** The budget splits allocate resources effectively across intercity transit and lodging segments. It provides a balanced category structure that allows a comfortable trip${visitingPlace ? ` to ${visitingPlace} in ${originalCityName}` : ''}.
 
 **Top 3 Local Savings Tips:**
 1. **Local Transport:** Use local auto-rickshaws, e-rickshaws, or state transport buses instead of private cabs to save up to 70% on inner-city travel.
 2. **Dhaba Dining:** Dine at popular local vegetarian dhabas and sweet stalls rather than tourist restaurants for authentic, clean food at budget prices.
-3. **Composite Admissions:** Search for combined heritage tickets when visiting historic landmarks or temples to avoid duplicate entry fees.
+3. **Composite Admissions:** Search for combined heritage tickets when visiting historic landmarks or temples to avoid duplicate entry fees.${placeTip}
 
 **Seasonal Packing Checklist:**
 * Comfortable light cotton clothing.

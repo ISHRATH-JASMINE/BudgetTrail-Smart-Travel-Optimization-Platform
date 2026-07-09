@@ -13,6 +13,7 @@ const ResultsDashboard = ({ draftData, onReset }) => {
   const {
     source,
     destination,
+    visitingPlace,
     startDate,
     endDate,
     totalBudget,
@@ -153,9 +154,20 @@ const ResultsDashboard = ({ draftData, onReset }) => {
       variants={containerVariants}
       initial="hidden"
       animate="show"
-      className="max-w-6xl w-full mx-auto px-4 py-8 space-y-8"
+      className="max-w-6xl w-full mx-auto px-4 py-8 space-y-6"
     >
       
+      {/* Back Button to Dashboard */}
+      <div className="flex justify-start">
+        <button
+          onClick={onReset}
+          className="flex items-center space-x-2 px-4 py-2.5 bg-slate-900/60 hover:bg-slate-900/80 border border-white/10 text-slate-300 hover:text-white rounded-xl text-xs font-bold transition-all duration-300 transform active:scale-95 shadow-md backdrop-blur-md cursor-pointer"
+        >
+          <span>←</span>
+          <span>Back to Dashboard</span>
+        </button>
+      </div>
+
       {/* 1. TRIP SUMMARY BANNER */}
       <motion.div
         variants={cardVariants}
@@ -168,7 +180,7 @@ const ResultsDashboard = ({ draftData, onReset }) => {
             <span className="w-1.5 h-1.5 rounded-full bg-teal-300 animate-ping"></span>
           </div>
           <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
-            {source} ➔ {destination}
+            {source} ➔ {destination}{visitingPlace ? ` (${visitingPlace})` : ''}
           </h1>
           <p className="text-sm sm:text-base font-semibold text-amber-50">
             📅 {formatDate(startDate)} to {formatDate(endDate)} ({itinerary.length} Days) | 👥 {travelersCount} Traveler{travelersCount > 1 ? 's' : ''}

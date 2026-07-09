@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { optimizeTrip } from '../api/tripService';
 
-const TripPlannerForm = ({ onOptimizeSuccess }) => {
+const TripPlannerForm = ({ onOptimizeSuccess, onCancel }) => {
   const [step, setStep] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
@@ -10,6 +10,7 @@ const TripPlannerForm = ({ onOptimizeSuccess }) => {
   const [formData, setFormData] = useState({
     source: '',
     destination: '',
+    visitingPlace: '',
     startDate: '',
     endDate: '',
     travelersCount: 1,
@@ -109,6 +110,7 @@ const TripPlannerForm = ({ onOptimizeSuccess }) => {
       const response = await optimizeTrip({
         source: formData.source.trim(),
         destination: formData.destination.trim(),
+        visitingPlace: formData.visitingPlace.trim(),
         startDate: formData.startDate,
         endDate: formData.endDate,
         totalBudget: Number(formData.totalBudget),
@@ -205,17 +207,32 @@ const TripPlannerForm = ({ onOptimizeSuccess }) => {
               </div>
 
               <div className="space-y-1">
-                <label className="block text-sm font-medium text-slate-700" htmlFor="destination">Destination City</label>
+                <label className="block text-sm font-medium text-slate-700" htmlFor="destination">Destination City/State</label>
                 <input
                   id="destination"
                   name="destination"
                   type="text"
-                  placeholder="e.g. Jaipur"
+                  placeholder="e.g. Kerala"
                   value={formData.destination}
                   onChange={handleChange}
                   className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-amber-500 focus:ring-4 focus:ring-amber-500/10 transition-all duration-300 bg-white"
                 />
               </div>
+            </div>
+
+            <div className="space-y-1">
+              <label className="block text-sm font-medium text-slate-700" htmlFor="visitingPlace">
+                Specific Visiting Place <span className="text-slate-400 text-xs font-normal">(Optional)</span>
+              </label>
+              <input
+                id="visitingPlace"
+                name="visitingPlace"
+                type="text"
+                placeholder="e.g. Munnar"
+                value={formData.visitingPlace}
+                onChange={handleChange}
+                className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-amber-500 focus:ring-4 focus:ring-amber-500/10 transition-all duration-300 bg-white"
+              />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -393,6 +410,15 @@ const TripPlannerForm = ({ onOptimizeSuccess }) => {
             <button
               type="button"
               onClick={handleBack}
+              disabled={isLoading}
+              className="px-6 py-3 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-800 transition-all duration-300 transform active:scale-95 disabled:opacity-50"
+            >
+              Back
+            </button>
+          ) : onCancel ? (
+            <button
+              type="button"
+              onClick={onCancel}
               disabled={isLoading}
               className="px-6 py-3 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-800 transition-all duration-300 transform active:scale-95 disabled:opacity-50"
             >

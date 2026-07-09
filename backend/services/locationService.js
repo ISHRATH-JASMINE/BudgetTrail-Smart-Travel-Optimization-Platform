@@ -112,9 +112,10 @@ const mockLocationGuides = {
  * Fetches nearby attractions and food joints using the OpenStreetMap Overpass API.
  * Gracefully falls back to mock coordinates/guides in case of API failure.
  */
-export const getNearbyAttractionsAndFood = async (city) => {
-  const normalizedCity = city.trim().toLowerCase();
-  const capitalizedCity = city.charAt(0).toUpperCase() + city.slice(1).toLowerCase();
+export const getNearbyAttractionsAndFood = async (city, visitingPlace) => {
+  const queryLocation = visitingPlace && visitingPlace.trim() ? visitingPlace.trim() : city;
+  const normalizedCity = queryLocation.toLowerCase();
+  const capitalizedCity = queryLocation.charAt(0).toUpperCase() + queryLocation.slice(1).toLowerCase();
 
   try {
     // Enhanced Overpass QL query separating attractions, historic monuments, beaches, cafes, and restaurants
@@ -184,7 +185,7 @@ export const getNearbyAttractionsAndFood = async (city) => {
     });
 
     if (attractions.length === 0 && restaurants.length === 0) {
-      return getFallbackGuides(normalizedCity);
+      return getFallbackGuides(normalizedCity, capitalizedCity);
     }
 
     return {
@@ -195,21 +196,21 @@ export const getNearbyAttractionsAndFood = async (city) => {
     };
   } catch (error) {
     console.warn(`⚠️ Overpass OSM API fetch failed: ${error.message}. Returning fallback guides.`);
-    return getFallbackGuides(normalizedCity);
+    return getFallbackGuides(normalizedCity, capitalizedCity);
   }
 };
 
-const getFallbackGuides = (city) => {
+const getFallbackGuides = (city, originalLocationName) => {
   const guide = mockLocationGuides[city] || {
     attractions: [
-      { name: 'City Heritage Center', type: 'Sightseeing', location: 'Heritage Road', description: 'Museum detailing regional culture, history, and local arts.' },
-      { name: 'Local Public Garden & Lake', type: 'Scenic Park', location: 'Lake Promenade', description: 'Pleasant lake-view walkway popular with travelers.' },
-      { name: 'Main Bazaar Street', type: 'Shopping District', location: 'Main Market Rd', description: 'Market offering regional handicrafts and textiles.' },
+      { name: `${originalLocationName} Heritage Center`, type: 'Sightseeing', location: 'Local Area', description: `Museum detailing regional culture, history, and local arts in ${originalLocationName}.` },
+      { name: `${originalLocationName} Public Garden & Lake`, type: 'Scenic Park', location: 'Lake Promenade', description: `Pleasant park popular with travelers visiting ${originalLocationName}.` },
+      { name: `${originalLocationName} Main Bazaar`, type: 'Shopping District', location: 'Main Market Rd', description: `Market offering regional handicrafts and local specialties in ${originalLocationName}.` },
     ],
     restaurants: [
-      { name: 'Popular Family Dhaba', type: 'Traditional Indian', location: 'Highway Circle', cost: '₹' },
-      { name: 'Top-Rated Sweet & Snacks Stall', type: 'Local Delicacies', location: 'Temple Rd', cost: '₹' },
-      { name: 'City Center Restaurant', type: 'Multi-cuisine Dining', location: 'Station Rd', cost: '₹₹' },
+      { name: `Popular ${originalLocationName} Dhaba`, type: 'Traditional Indian', location: 'Highway Circle', cost: '₹' },
+      { name: `Top-Rated ${originalLocationName} Sweet Stall`, type: 'Local Delicacies', location: 'Temple Rd', cost: '₹' },
+      { name: `${originalLocationName} Family Restaurant`, type: 'Multi-cuisine Dining', location: 'Town Center', cost: '₹₹' },
     ],
   };
 

@@ -32,6 +32,11 @@ const tripSchema = new mongoose.Schema(
       required: [true, 'Please specify the destination Indian city'],
       trim: true,
     },
+    visitingPlace: {
+      type: String,
+      trim: true,
+      default: '',
+    },
     startDate: {
       type: Date,
       required: [true, 'Please specify the trip start date'],

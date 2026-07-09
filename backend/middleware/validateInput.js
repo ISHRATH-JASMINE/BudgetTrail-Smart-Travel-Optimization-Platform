@@ -6,6 +6,7 @@ export const validateTripOptimization = (req, res, next) => {
   const {
     source,
     destination,
+    visitingPlace,
     startDate,
     endDate,
     totalBudget,
@@ -69,6 +70,15 @@ export const validateTripOptimization = (req, res, next) => {
     });
   }
 
+  if (visitingPlace && visitingPlace.trim() !== '') {
+    if (!cityRegex.test(visitingPlace.trim())) {
+      errors.push({
+        field: 'visitingPlace',
+        message: 'Visiting place must contain only alphabetical characters and spaces to prevent injection payloads.',
+      });
+    }
+  }
+
   // 4. Date validation logic
   const start = new Date(startDate);
   const end = new Date(endDate);
@@ -120,9 +130,9 @@ export const validateTripOptimization = (req, res, next) => {
     });
   }
 
-  // Sanitize req.body strings to ensure they are trimmed before passing to controller
   req.body.source = source.trim();
   req.body.destination = destination.trim();
+  req.body.visitingPlace = visitingPlace ? visitingPlace.trim() : '';
   req.body.totalBudget = budgetNum;
   req.body.travelersCount = travelersNum;
 

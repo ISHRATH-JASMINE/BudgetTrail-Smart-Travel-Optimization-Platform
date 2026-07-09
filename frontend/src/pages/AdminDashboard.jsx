@@ -749,7 +749,7 @@ const AdminDashboard = () => {
                               <td className="py-3.5 pr-4 font-mono">{user.email}</td>
                               <td className="py-3.5 pr-4">
                                 <span className={`px-2 py-0.5 rounded-md text-[9px] font-bold uppercase tracking-wider ${
-                                  user.role === 'admin' ? 'bg-red-50 text-red-700 border border-red-100' : 'bg-slate-50 text-slate-600 border border-slate-100'
+                                  user.role === 'admin' ? 'bg-red-50 text-red-700 border border-red-100' : 'bg-indigo-50 text-indigo-700 border border-indigo-100'
                                 }`}>
                                   {user.role}
                                 </span>

@@ -24,6 +24,7 @@ export const createTripDraft = async (req, res, next) => {
   const {
     source,
     destination,
+    visitingPlace,
     startDate,
     endDate,
     totalBudget,
@@ -90,7 +91,7 @@ export const createTripDraft = async (req, res, next) => {
     // Concurrently fetch live weather, tourist attractions/restaurants guides, and hotel offers
     const [weatherData, locationData, hotelData] = await Promise.all([
       getWeatherForecast(destination, durationDays),
-      getNearbyAttractionsAndFood(destination),
+      getNearbyAttractionsAndFood(destination, visitingPlace),
       fetchLiveHotels(destination, budgetAllocation.allocatedAmounts.accommodation),
     ]);
 
@@ -141,6 +142,7 @@ export const createTripDraft = async (req, res, next) => {
     const aiInsights = await generateTravelInsights(
       {
         destination,
+        visitingPlace,
         startDate: start,
         endDate: end,
         totalBudget: parsedBudget,
@@ -161,6 +163,7 @@ export const createTripDraft = async (req, res, next) => {
       draft: {
         source,
         destination,
+        visitingPlace,
         startDate: start,
         endDate: end,
         totalBudget: parsedBudget,
@@ -193,6 +196,7 @@ export const saveTrip = async (req, res, next) => {
   const {
     source,
     destination,
+    visitingPlace,
     startDate,
     endDate,
     totalBudget,
@@ -206,7 +210,7 @@ export const saveTrip = async (req, res, next) => {
   } = req.body;
 
   try {
-    // 1. Basic validation check
+    // 1. Basic validation check (visitingPlace is optional, so do not check its presence)
     if (
       !source ||
       !destination ||
@@ -230,6 +234,7 @@ export const saveTrip = async (req, res, next) => {
       user: req.user._id,
       source,
       destination,
+      visitingPlace,
       startDate: new Date(startDate),
       endDate: new Date(endDate),
       totalBudget: Number(totalBudget),
